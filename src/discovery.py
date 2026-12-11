@@ -18,13 +18,14 @@ BUFFER_SIZE = 1024
 
 class DiscoveryService:
 
-    def __init__(self, name, tcp_port, broadcast_ip):
+    def __init__(self, name, tcp_port, broadcast_ip, on_event=print):
 
         # Information of this user
         self.name = name
         self.tcp_port = tcp_port
         self.status = "online"
         self.broadcast_ip = broadcast_ip
+        self.on_event = on_event
 
         # Store discovered peers
         self.peers = {}
@@ -80,8 +81,7 @@ class DiscoveryService:
 
         self.sender_thread.start()
         self.listener_thread.start()
-
-        print("[System] UDP Discovery started.")
+        self.on_event("[System] UDP Discovery started.")
 
     # ==================================================
     # 4. BROADCAST PRESENCE MESSAGE
