@@ -10,7 +10,7 @@
 ## Chức năng
 - **Khám phá bằng UDP broadcast** (cổng 9999): gửi `HELLO` mỗi 3 giây, thấy người online kèm trạng thái `online/away`, xóa người im lặng quá 10 giây, gửi `OFFLINE` khi thoát.
 - **Chat TCP nhiều người:** mở nhiều cuộc chat song song, tin của người khác được đếm là chưa đọc; khung bản tin có độ dài nên tiếng Việt có dấu không bị cắt.
-- **Gửi file** qua một kết nối TCP riêng (chat vẫn dùng được trong lúc gửi), có hiển thị tiến độ; file nhận được lưu trong `downloads/`.
+- **Gửi file** qua một kết nối TCP riêng (chat vẫn dùng được trong lúc gửi). Tiến độ in ở các mốc 0/25/50/75/100% và hiện liên tục trên thanh trạng thái dưới cùng; bên nhận trả `OK|<size>` hoặc `ERR|<lý do>` nên "Done" nghĩa là file đã lưu thật. File nhận được lưu trong `downloads/`.
 - **Giao diện console:** đang gõ dở mà có tin đến thì tin hiện phía trên, phần đã gõ được giữ nguyên.
 
 ## Yêu cầu
@@ -39,6 +39,7 @@ python src/main.py --name Triet     # máy 2
 python src/main.py --name A --port 5001 --broadcast 127.255.255.255
 python src/main.py --name B --port 5002 --broadcast 127.255.255.255
 ```
+Trên macOS, nếu hai bản chạy không thấy nhau với 127.255.255.255 thì dùng broadcast của mạng con Wi-Fi (đã chạy thử: `--broadcast 192.168.1.255`).
 Lưu ý khi chạy trên hai máy:
 - Hai máy phải cùng mạng con và Wi-Fi không bật "client isolation" (cô lập thiết bị).
 - Cho phép Python qua firewall trên mạng riêng tin cậy: UDP 9999 và cổng TCP đang dùng. Không cần tắt firewall.
@@ -66,12 +67,14 @@ Ví dụ:
 [*] Connected to Triet (192.168.1.12:5000)
 > /send slides.pdf
 [*] Sending slides.pdf (2.40 MB) ... 0%
+[*] Sending slides.pdf (2.40 MB) ... 25%
 [*] Sending slides.pdf (2.40 MB) ... 50%
+[*] Sending slides.pdf (2.40 MB) ... 75%
 [*] Sending slides.pdf (2.40 MB) ... 100% Done.
 ```
 
 ## Kiểm thử
-Chạy toàn bộ unittest từ thư mục gốc (37 ca, không cần mạng thật, không ghi file vào `downloads/`):
+Chạy toàn bộ unittest từ thư mục gốc (41 ca, không cần mạng thật, không ghi file vào `downloads/`):
 ```sh
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
@@ -89,14 +92,14 @@ Kiểm tra file: gửi file 5 MB và so SHA-256 hai đầu (`shasum -a 256 <file
 src/         mã nguồn: main, discovery, chat, protocol, console_ui, file_transfer
 tests/       unittest và chương trình thử TCP echo
 downloads/   nơi lưu file nhận được
-docs/        BaoCao.pdf (báo cáo), ảnh Wireshark và các file .pcap
+docs/        BaoCao.pdf/.docx (báo cáo), ảnh Wireshark, ảnh chạy thật trên macOS, lanchat_capture.pcapng
 ```
 Khung bản tin và mô hình luồng được mô tả trong `docs/BaoCao.pdf`.
 
 ## Wireshark
-`docs/lanchat_udp_broadcast.pcap` (bộ lọc `udp.dstport == 9999`) và `docs/lanchat_tcp_handshake.pcap` (bộ lọc `tcp.port == 5002`) bắt từ chương trình thật trên loopback. Hai ảnh `docs/wireshark_*.png` dựng từ đầu ra tshark của hai file này.
+Ảnh chụp cửa sổ Wireshark thật (macOS, Wireshark 5.0) khi chạy hai bản chương trình: `docs/wireshark_udp_broadcast.png` (bộ lọc `udp.port == 9999`) và `docs/wireshark_tcp_handshake.png` (bộ lọc `tcp.port == 5002`). File bắt gói tương ứng: `docs/lanchat_capture.pcapng`. Giải thích chi tiết ở mục 10 của báo cáo.
 
 ## Giới hạn đã biết
-- Không có bản tin xác nhận lưu file ở tầng ứng dụng; "100%" ở bên gửi nghĩa là đã giao hết dữ liệu cho TCP.
+- Hai người trùng tên trên hai máy khác nhau sẽ bị gộp chung một cuộc chat (kết nối được quản lý theo tên).
 - Không mã hóa, không tiếp tục (resume) file bị đứt.
-- Các kiểm thử tự động chạy trên Linux, một máy; khi demo cần thử trên hai máy thật và macOS/Windows.
+- Đã chạy thật trên Linux và macOS (một máy, nhiều bản chạy); khi demo vẫn nên thử thêm trên hai máy thật cùng Wi-Fi.

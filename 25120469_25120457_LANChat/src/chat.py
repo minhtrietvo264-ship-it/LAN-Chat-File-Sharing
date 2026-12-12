@@ -29,8 +29,10 @@ DOWNLOAD_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__f
 
 class ChatService:
 
-    def __init__(self, my_name, tcp_port, discovery, show, download_dir=None):
+    def __init__(self, my_name, tcp_port, discovery, show, download_dir=None,
+                 progress=None):
         self.my_name = my_name
+        self.progress = progress   # live progress callback (bottom bar) or None
         self.download_dir = download_dir or DOWNLOAD_DIR
         self.tcp_port = tcp_port
         self.discovery = discovery
@@ -152,7 +154,8 @@ class ChatService:
                     "file_transfer.receive_file is not available yet"
                 )
                 return
-            receive_file(conn, name, filename, size, self.show, self.download_dir)
+            receive_file(conn, name, filename, size, self.show, self.download_dir,
+                         live=self.progress)
         finally:
             _close(conn)
 

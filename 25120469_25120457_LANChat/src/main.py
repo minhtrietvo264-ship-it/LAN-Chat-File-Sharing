@@ -93,7 +93,10 @@ class App:
         self.args = args
 
     def start(self):
-        self.chat = chat.ChatService(self.name, self.args.port, None, self.show)
+        self.chat = chat.ChatService(
+            self.name, self.args.port, None, self.show,
+            progress=getattr(self.ui, "set_progress", None),
+        )
         try:
             self.chat.start()
         except OSError as error:
@@ -203,7 +206,8 @@ class App:
         except (ImportError, AttributeError):
             self.show("[!] /send is not available yet: file_transfer.send_file_async is missing.")
             return
-        send_file_async(path, self.name, partner, self.show)
+        send_file_async(path, self.name, partner, self.show,
+                        live=getattr(self.ui, "set_progress", None))
 
 
 # ==================================================

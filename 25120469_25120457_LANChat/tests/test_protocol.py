@@ -123,6 +123,12 @@ class ProtocolTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             protocol.send_hi(self.a, "ok", "video")
 
+    def test_ok_and_err_answers(self):
+        protocol.send_result(self.a, True, 12345)
+        protocol.send_result(self.a, False, "disk|full\nnow")
+        self.assertEqual(protocol.read_frame(self.b), ("OK", 12345))
+        self.assertEqual(protocol.read_frame(self.b), ("ERR", "disk full now"))
+
 
 if __name__ == "__main__":
     unittest.main()
